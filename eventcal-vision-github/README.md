@@ -53,7 +53,7 @@ cp .env.example .env
 Edit `.env`:
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
-PORT=3001
+PORT=xxxx
 ```
 
 *(Alternatively, you can skip `.env` and enter your API key directly in the in-app **Settings** modal — it is stored only in your browser's `localStorage`.)*
