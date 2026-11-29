@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>EventCal — A photo of a schedule, into your calendar.</title>
+  <meta name="description" content="A photo of a schedule, into your calendar. Read duty rosters, timetables, and flyers into your calendar with exact, quiet precision.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Heading Band -->
+  <div class="page-head-band">
+    <header class="page__head" role="banner">
+      <div class="page__head-title">
+        <h1>EventCal</h1>
+        <span class="note">A photo of a schedule, into your calendar.</span>
+      </div>
+      <div class="page__head-actions">
+        <button type="button" id="btnSettings" class="btn--text" title="Set Gemini API key">Settings</button>
+        <button type="button" id="btnStartOver" class="btn--text" title="Start over with a fresh sheet">Start over</button>
+      </div>
+    </header>
+  </div>
+
+  <!-- Main Container -->
+  <div class="page" id="appRoot">
+
+    <!-- Empty State (When no image or entries are loaded) -->
+    <section class="state-box state-box--framed" id="emptyState" aria-labelledby="emptyStateHeading">
+      <span class="label">EMPTY</span>
+      <h2 id="emptyStateHeading" class="state-box__title state-box__title--xl">Nothing here yet</h2>
+      <p class="state-box__desc">Add a photo of the schedule.</p>
+      <div class="state-box__actions">
+        <label class="btn" for="fileInput">
+          Choose a photo
+          <input type="file" id="fileInput" accept="image/*" class="sr-only">
+        </label>
+        <label class="btn btn--outline" for="cameraInput">
+          Take photo
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" class="sr-only">
+        </label>
+      </div>
+
+      <!-- Quick sample rosters -->
+      <div class="samples-row">
+        <span class="note">Or try a sample:</span>
+        <button type="button" class="sample-link" data-sample="brandt">Brandt Oct/Nov roster</button>
+        <span class="note">·</span>
+        <button type="button" class="sample-link" data-sample="tech-summit">Tech Summit flyer</button>
+        <span class="note">·</span>
+        <button type="button" class="sample-link" data-sample="concert">Live concert poster</button>
+      </div>
+    </section>
+
+    <!-- Loading State -->
+    <section class="state-box state-box--framed" id="loadingState" style="display: none;" aria-live="polite">
+      <span class="label">LOADING</span>
+      <h2 class="state-box__title">Reading the photo</h2>
+      <p class="state-box__desc">Long rosters can take a minute.</p>
+      <div class="progress-line" role="progressbar" aria-label="Reading photo progress"><div class="progress-line-bar"></div></div>
+    </section>
+
+    <!-- Error State (Stays until fixed) -->
+    <section class="state-box state-box--framed" id="errorState" style="display: none;" aria-live="assertive">
+      <span class="label">ERROR — STAYS UNTIL FIXED</span>
+      <h2 class="state-box__title" id="errorTitle">Couldn't read the photo</h2>
+      <p class="state-box__desc" id="errorDesc">The Gemini key is missing. Add it in Settings, then try again.</p>
+      <div class="state-box__actions">
+        <button type="button" id="btnErrorAction" class="btn btn--outline">Open Settings</button>
+        <button type="button" id="btnDismissError" class="btn--text">Dismiss</button>
+      </div>
+    </section>
+
+    <!-- Photo Too Small State -->
+    <section class="state-box state-box--framed" id="photoTooSmallState" style="display: none;">
+      <span class="label">PHOTO TOO SMALL</span>
+      <h2 class="state-box__title">The text is hard to read</h2>
+      <p class="state-box__desc">Retake the photo closer, in even light.</p>
+      <div class="state-box__actions">
+        <label class="btn btn--outline" for="cameraInputRetake">
+          Take another photo
+          <input type="file" id="cameraInputRetake" accept="image/*" capture="environment" class="sr-only">
+        </label>
+      </div>
+    </section>
+
+    <!-- Main Workspace (Desktop Split View: Left Column Photo & Filter, Right Column Entries) -->
+    <div class="page--split" id="workspaceSplit" style="display: none;">
+      
+      <!-- Left Column: Photo & Target Filter -->
+      <aside class="page--split-left" aria-label="Schedule sheet">
+        
+        <!-- Desktop Photo Box -->
+        <div class="photo-desktop" id="photoDesktopSection">
+          <span class="label">PHOTO</span>
+          <div class="photo" id="photoContainer" style="margin-top: var(--space-1);">
+            <img id="previewImg" src="samples/brandt-roster.svg" alt="Schedule photo sheet">
+          </div>
+          <p class="note" id="photoNote" style="margin-top: var(--space-2);">Matches are underlined. Compare each entry on the right with the sheet.</p>
+        </div>
+
+        <!-- Phone Compact Photo Bar (Shown on screens < 600px) -->
+        <div class="photo-mobile-bar" id="photoMobileBar">
+          <div class="photo-mobile-info">
+            <div class="photo-mobile-thumb">
+              <img id="photoThumbImg" src="samples/brandt-roster.svg" alt="Thumbnail">
+            </div>
+            <div>
+              <div class="strong" id="photoMetaTitle">Photo · 900×1200</div>
+              <div class="note">Tap to compare with the list</div>
+            </div>
+          </div>
+          <button type="button" class="btn--text" id="btnOpenPhotoModal">Open</button>
+        </div>
+
+        <!-- Target Name Filter Field -->
+        <div class="field" style="margin-top: var(--space-4);">
+          <label for="filterInput" class="label">ONLY READ ENTRIES FOR</label>
+          <div style="display: flex; gap: var(--space-2);">
+            <input type="text" id="filterInput" class="input" placeholder="e.g. Shift">
+            <button type="button" id="btnReadAgain" class="btn btn--outline">Read again</button>
+          </div>
+          <span class="note">Re-reads the photo with AI. To filter already-read entries without reloading, use Filter entries.</span>
+        </div>
+
+      </aside>
+
+      <!-- Right Column: Entries Review -->
+      <main class="page--split-right" id="entriesReviewSection" aria-label="Extracted schedule entries">
+
+        <!-- Sticky Top Controls (Stays fixed above the entry list while scrolling) -->
+        <div class="entries-sticky-head" id="entriesStickyHead">
+        
+        <!-- Section Header -->
+        <div class="right-column-head">
+          <div>
+            <h2 id="entriesHeading">8 entries for Brandt</h2>
+            <div id="entriesCheckSub" class="check">2 need a look</div>
+          </div>
+          <div class="right-column-controls">
+            <label class="cb-label">
+              <input type="checkbox" id="checkSelectAll" checked>
+              <span id="selectAllLabelText">Select all</span>
+            </label>
+            <label class="cb-label">
+              <input type="checkbox" id="checkOnlyNeedLook">
+              <span>Show only entries to check</span>
+            </label>
+            <button type="button" id="btnUndoMultiEditQuick" class="btn--text" style="display: none;">Undo multi-edit</button>
+            <button type="button" id="btnToggleMultiEdit" class="btn--text">Multi-edit</button>
+          </div>
+        </div>
+
+        <!-- Post-Read Filter Bar (Instant client-side filtering after image is read) -->
+        <div class="post-filter-bar" id="postFilterBar" role="search" aria-label="Filter extracted entries">
+          <div class="post-filter-controls">
+            <div class="field post-filter-search-field">
+              <label for="postFilterInput" class="label">FILTER ENTRIES</label>
+              <input type="search" id="postFilterInput" class="input" placeholder="Name, shift, date, or place (comma for multiple)" autocomplete="off">
+            </div>
+            <div class="field post-filter-type-field">
+              <label for="postFilterType" class="label">TIME</label>
+              <select id="postFilterType" class="input">
+                <option value="all">All times</option>
+                <option value="timed">Timed only</option>
+                <option value="allday">All day only</option>
+              </select>
+            </div>
+          </div>
+          <div class="post-filter-status" id="postFilterStatus" style="display: none;">
+            <span class="note" id="postFilterSummary">Showing 0 of 0 entries</span>
+            <div class="post-filter-actions">
+              <button type="button" id="btnSelectOnlyMatches" class="btn--outline">Select only matches</button>
+              <button type="button" id="btnClearPostFilter" class="btn--text">Clear filter</button>
+            </div>
+          </div>
+        </div>
+
+        </div> <!-- /.entries-sticky-head -->
+
+        <!-- Multi-Edit Panel (Opens full height between filter bar and DATE|TIME|ENTRY header) -->
+        <div class="multi-edit-panel" id="multiEditPanel" style="display: none;">
+          <div class="multi-edit-head">
+            <span class="label" id="multiEditHeading">MULTI-EDIT (<span id="multiEditSelectedCount">8</span> SELECTED)</span>
+            <div class="multi-edit-head-actions">
+              <button type="button" id="btnUndoMultiEdit" class="btn--text" disabled>Undo</button>
+              <button type="button" id="btnCloseMultiEdit" class="btn--text">Done</button>
+            </div>
+          </div>
+
+          <!-- Prefix to Titles -->
+          <div class="multi-edit-group">
+            <label for="batchPrefixInput" class="label">ADD PREFIX TO TITLES</label>
+            <div class="multi-edit-row">
+              <input type="text" id="batchPrefixInput" class="input" placeholder="e.g. [Work] or Shift: ">
+              <button type="button" id="btnApplyPrefix" class="btn btn--outline">Add prefix</button>
+            </div>
+          </div>
+
+          <!-- Suffix to Titles -->
+          <div class="multi-edit-group">
+            <label for="batchSuffixInput" class="label">ADD SUFFIX TO TITLES</label>
+            <div class="multi-edit-row">
+              <input type="text" id="batchSuffixInput" class="input" placeholder="e.g. (Ward 4B) or - Confirmed">
+              <button type="button" id="btnApplySuffix" class="btn btn--outline">Add suffix</button>
+            </div>
+          </div>
+
+          <!-- Find and Replace in Titles -->
+          <div class="multi-edit-group">
+            <label for="batchFindInput" class="label">FIND AND REPLACE IN TITLES</label>
+            <div class="multi-edit-row">
+              <input type="text" id="batchFindInput" class="input" placeholder="Find text">
+              <input type="text" id="batchReplaceInput" class="input" placeholder="Replace with">
+              <button type="button" id="btnApplyReplace" class="btn btn--outline">Replace</button>
+            </div>
+          </div>
+
+          <!-- Time & Shifts -->
+          <div class="multi-edit-group">
+            <span class="label">TIME &amp; SHIFTS</span>
+            <div class="multi-edit-row">
+              <button type="button" id="btnBatchAllDay" class="btn btn--outline">Set all day</button>
+              <button type="button" id="btnBatchTimed" class="btn btn--outline">Set 09:00–17:00</button>
+            </div>
+          </div>
+
+          <!-- Location -->
+          <div class="multi-edit-group">
+            <label for="batchLocationInput" class="label">LOCATION</label>
+            <div class="multi-edit-row">
+              <input type="text" id="batchLocationInput" class="input" placeholder="e.g. Roster Oct/Nov or Main Hall">
+              <button type="button" id="btnApplyLocation" class="btn btn--outline">Set location</button>
+              <button type="button" id="btnClearLocation" class="btn--text">Clear</button>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="multi-edit-group">
+            <label for="batchDescriptionInput" class="label">DESCRIPTION</label>
+            <div class="multi-edit-row">
+              <input type="text" id="batchDescriptionInput" class="input" placeholder="e.g. Shift notes, agenda, or details">
+              <button type="button" id="btnAppendDescription" class="btn btn--outline">Add to description</button>
+              <button type="button" id="btnApplyDescription" class="btn btn--outline">Replace</button>
+              <button type="button" id="btnClearDescription" class="btn--text">Clear</button>
+            </div>
+          </div>
+
+          <!-- Shift Dates -->
+          <div class="multi-edit-group">
+            <span class="label">SHIFT DATES</span>
+            <div class="multi-edit-row">
+              <button type="button" id="btnShiftMinus1" class="btn btn--outline">-1 day</button>
+              <button type="button" id="btnShiftPlus1" class="btn btn--outline">+1 day</button>
+              <button type="button" id="btnShiftPlus7" class="btn btn--outline">+7 days</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Columns Header -->
+        <div class="entry-header-row" aria-hidden="true">
+          <span class="col-date">DATE</span>
+          <span class="col-time">TIME</span>
+          <span class="col-entry">ENTRY</span>
+        </div>
+
+        <!-- Entry List -->
+        <div class="entry-list" id="entryList" role="list">
+          <!-- Populated by JavaScript -->
+        </div>
+
+        <!-- Export Bar -->
+        <div class="export-bar" id="exportBar">
+          <div class="note" id="selectionCountText">8 selected</div>
+          <div class="export-bar-actions">
+            <button type="button" id="btnAddToGoogleCalendar" class="btn btn--outline">
+              <span class="label-desktop">Add first entry to Google Calendar</span>
+              <span class="label-mobile">First to Google</span>
+            </button>
+            <button type="button" id="btnDownloadIcs" class="btn">Download .ics</button>
+          </div>
+        </div>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- Floating Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" style="display: none;"></div>
+
+  <!-- Settings Modal (Gemini API Key) -->
+  <div id="settingsModal" class="modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal">
+      <h2 id="settingsModalTitle" class="modal__title">Gemini key</h2>
+      <p class="modal__desc">Leave empty to use the server's key.</p>
+      <div class="field">
+        <label for="geminiApiKeyInput" class="label">API KEY</label>
+        <input type="password" id="geminiApiKeyInput" class="input" placeholder="AIzaSy..." autocomplete="off">
+      </div>
+      <div class="modal__actions">
+        <button type="button" id="btnCancelSettings" class="btn--text">Cancel</button>
+        <button type="button" id="btnSaveSettings" class="btn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Modal for Mobile Full-Screen Preview -->
+  <div id="photoModal" class="modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-label="Schedule photo preview">
+    <div class="modal photo-modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-3);">
+        <span class="label">SCHEDULE PHOTO</span>
+        <button type="button" id="btnClosePhotoModal" class="btn--text">Close</button>
+      </div>
+      <img id="photoModalImg" src="samples/brandt-roster.svg" alt="Schedule photo full preview">
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

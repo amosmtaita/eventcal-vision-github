@@ -1,0 +1,21 @@
+{
+  "name": "image-to-google-calendar",
+  "version": "1.0.0",
+  "description": "Extract event details from images and generate .ics calendar files or add directly to Google Calendar",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "calendar",
+    "ics",
+    "google-calendar",
+    "ocr",
+    "gemini",
+    "event-extraction"
+  ],
+  "author": "",
+  "license": "ISC"
+}

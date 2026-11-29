@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <defs>
+    <linearGradient id="concertBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#18042b" />
+      <stop offset="50%" stop-color="#2d0a4e" />
+      <stop offset="100%" stop-color="#090114" />
+    </linearGradient>
+    <linearGradient id="neonPink" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f43f5e" />
+      <stop offset="100%" stop-color="#ec4899" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#concertBg)" />
+
+  <!-- Neon Frame -->
+  <rect x="40" y="40" width="720" height="920" rx="20" fill="none" stroke="#f43f5e" stroke-width="2" opacity="0.6" />
+  <rect x="50" y="50" width="700" height="900" rx="15" fill="none" stroke="#a855f7" stroke-width="1" opacity="0.4" />
+
+  <!-- Subtitle / Tour -->
+  <text x="400" y="130" fill="#a855f7" font-family="'Impact', 'Arial Black', sans-serif" font-size="24" letter-spacing="8" text-anchor="middle">LIVE IN CONCERT • ONE NIGHT ONLY</text>
+
+  <!-- Big Artist Name -->
+  <text x="400" y="230" fill="url(#neonPink)" font-family="'Impact', 'Arial Black', sans-serif" font-size="76" font-weight="900" text-anchor="middle" letter-spacing="4">NEON HORIZON</text>
+  <text x="400" y="290" fill="#f8fafc" font-family="'Trebuchet MS', sans-serif" font-size="32" font-weight="700" text-anchor="middle" letter-spacing="3">EUROPEAN RETRO TOUR 2026</text>
+  <text x="400" y="330" fill="#cbd5e1" font-family="sans-serif" font-size="18" text-anchor="middle">With Special Guest: Starlight Echoes</text>
+
+  <!-- Line -->
+  <line x1="120" y1="370" x2="680" y2="370" stroke="#f43f5e" stroke-width="3" />
+
+  <!-- Date Block -->
+  <rect x="120" y="420" width="560" height="130" rx="12" fill="#1c0933" stroke="#ec4899" stroke-width="1.5" />
+  <text x="400" y="475" fill="#fbcfe8" font-family="sans-serif" font-size="20" font-weight="600" text-anchor="middle">📅 SATURDAY NIGHT</text>
+  <text x="400" y="520" fill="#ffffff" font-family="sans-serif" font-size="36" font-weight="900" text-anchor="middle">NOVEMBER 14, 2026</text>
+
+  <!-- Time and Venue Blocks -->
+  <rect x="120" y="580" width="265" height="140" rx="12" fill="#1c0933" stroke="#a855f7" stroke-width="1.5" />
+  <text x="252" y="625" fill="#c084fc" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle">⏰ SHOW TIMES</text>
+  <text x="252" y="665" fill="#ffffff" font-family="sans-serif" font-size="24" font-weight="800" text-anchor="middle">20:30 – 23:30</text>
+  <text x="252" y="695" fill="#e2e8f0" font-family="sans-serif" font-size="15" text-anchor="middle">Doors open at 19:30</text>
+
+  <rect x="415" y="580" width="265" height="140" rx="12" fill="#1c0933" stroke="#a855f7" stroke-width="1.5" />
+  <text x="547" y="625" fill="#c084fc" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle">📍 VENUE LOCATION</text>
+  <text x="547" y="665" fill="#ffffff" font-family="sans-serif" font-size="22" font-weight="800" text-anchor="middle">Astra Kulturhaus</text>
+  <text x="547" y="695" fill="#e2e8f0" font-family="sans-serif" font-size="14" text-anchor="middle">Revaler Str. 99, 10245 Berlin</text>
+
+  <!-- Important Information -->
+  <rect x="120" y="750" width="560" height="100" rx="12" fill="#0f021c" stroke="#33144d" stroke-width="1" />
+  <text x="400" y="790" fill="#f43f5e" font-family="sans-serif" font-size="15" font-weight="700" text-anchor="middle">⚠️ AGE RESTRICTION &amp; ENTRY</text>
+  <text x="400" y="820" fill="#e2e8f0" font-family="sans-serif" font-size="15" text-anchor="middle">Ages 18+ only • Government photo ID required • Bag search at entrance</text>
+
+  <!-- Ticket Link -->
+  <text x="400" y="890" fill="#f43f5e" font-family="sans-serif" font-size="20" font-weight="800" text-anchor="middle">Tickets Available at: https://tickets.astra-berlin.de/neon-horizon</text>
+  <text x="400" y="920" fill="#94a3b8" font-family="sans-serif" font-size="13" text-anchor="middle">Presented by Underground Waves Booking GmbH</text>
+</svg>
